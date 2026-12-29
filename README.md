@@ -1,31 +1,33 @@
-# Apache OpenDAL™ parquet integration
+# parquet_opendal
 
-[![Build Status]][actions] [![Latest Version]][crates.io] [![Crate Downloads]][crates.io] [![chat]][discord]
+[![CI](https://github.com/opendal-contrib/parquet_opendal/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/parquet_opendal/actions/workflows/ci.yml)
+[![Latest Version](https://img.shields.io/crates/v/parquet_opendal.svg)](https://crates.io/crates/parquet_opendal)
+[![Crate Downloads](https://img.shields.io/crates/d/parquet_opendal.svg)](https://crates.io/crates/parquet_opendal)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-[build status]: https://img.shields.io/github/actions/workflow/status/apache/opendal/ci_integration_parquet.yml?branch=main
-[actions]: https://github.com/apache/opendal/actions?query=branch%3Amain
-[latest version]: https://img.shields.io/crates/v/parquet_opendal.svg
-[crates.io]: https://crates.io/crates/parquet_opendal
-[crate downloads]: https://img.shields.io/crates/d/parquet_opendal.svg
-[chat]: https://img.shields.io/discord/1081052318650339399
-[discord]: https://opendal.apache.org/discord
+`parquet_opendal` provides [`parquet`](https://crates.io/crates/parquet) async IO utilities for [Apache OpenDAL™](https://opendal.apache.org/) (community-supported).
 
-`parquet_opendal` provides [`parquet`](https://crates.io/crates/parquet) efficient IO utilities.
-    
+> **Note:** This project is maintained by members of the Apache OpenDAL™ community as a community-supported integration under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+
 ## Useful Links
 
-- Documentation: [release](https://docs.rs/parquet_opendal/) | [dev](https://opendal.apache.org/docs/integrations/parquet/target/doc/parquet_opendal/)
+- Repository: [github.com/opendal-contrib/parquet_opendal](https://github.com/opendal-contrib/parquet_opendal)
+- Documentation: [docs.rs](https://docs.rs/parquet_opendal/)
+- Upgrade notes: [upgrade.md](upgrade.md)
 
 ## Examples
 
-Add the following dependencies to your `Cargo.toml` with correct version:
+Add the following dependencies to your `Cargo.toml` with the matching versions:
 
 ```toml
 [dependencies]
-parquet_opendal = "0.0.1"
-opendal = { version = "0.48.0", features = ["services-s3"] }
+arrow = "60.2"
+futures = "0.3"
+opendal = { version = "0.60", features = ["services-s3"] }
+parquet = { version = "60.2", default-features = false, features = ["async", "arrow"] }
+parquet_opendal = "0.11"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
-
 
 ```rust
 use std::sync::Arc;
@@ -66,10 +68,8 @@ async fn main() {
     writer.write(&to_write).await.unwrap();
     writer.close().await.unwrap();
 
-    /// `gap(512 * 1024)` - Sets the maximum gap size (in bytes) to merge small byte ranges
-    ///   to 512 KB.
-    /// `chunk(16 * 1024 * 1024)` - Sets the chunk size (in bytes) for reading data to 16 MB.
-    /// `concurrent(16)` - Sets the number of concurrent fetch operations to 16.
+    // Merge ranges separated by up to 512 KiB, and split reads into
+    // 16 MiB chunks with up to 16 concurrent requests.
     let reader = operator
         .reader_with(path)
         .gap(512 * 1024)
@@ -79,7 +79,7 @@ async fn main() {
         .unwrap();
 
     let content_len = operator.stat(path).await.unwrap().content_length();
-    // `with_prefetch_footer_size(512 * 1024)` - Sets the prefetch footer size to 512 KB.
+    // Set the prefetch footer size to 512 KiB.
     let reader = AsyncReader::new(reader, content_len).with_prefetch_footer_size(512 * 1024);
     let mut stream = ParquetRecordBatchStreamBuilder::new(reader)
         .await
@@ -91,14 +91,8 @@ async fn main() {
 }
 ```
 
-## Branding
-
-The first and most prominent mentions must use the full form: **Apache OpenDAL™** of the name for any individual usage (webpage, handout, slides, etc.) Depending on the context and writing style, you should use the full form of the name sufficiently often to ensure that readers clearly understand the association of both the OpenDAL project and the OpenDAL software product to the ASF as the parent organization.
-
-For more details, see the [Apache Product Name Usage Guide](https://www.apache.org/foundation/marks/guide).
-
 ## License and Trademarks
 
-Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
 
-Apache OpenDAL, OpenDAL, and Apache are either registered trademarks or trademarks of the Apache Software Foundation.
+Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
