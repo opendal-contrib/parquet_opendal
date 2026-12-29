@@ -16,14 +16,12 @@
 # under the License.
 
 [package]
-description = "Apache Parquet Integration for Apache OpenDAL"
+description = "Parquet async reader/writer integration for Apache OpenDAL™ (community-supported)"
 name = "parquet_opendal"
-
-authors = ["Apache OpenDAL <dev@opendal.apache.org>"]
 edition = "2024"
-homepage = "https://opendal.apache.org/"
+homepage = "https://github.com/opendal-contrib/parquet_opendal"
 license = "Apache-2.0"
-repository = "https://github.com/apache/opendal"
+repository = "https://github.com/opendal-contrib/parquet_opendal"
 rust-version = "1.95"
 version = "0.11.0"
 
@@ -31,7 +29,7 @@ version = "0.11.0"
 async-trait = "0.1"
 bytes = "1"
 futures = "0.3"
-opendal = { version = "0.60.0", path = "../../rust/opendal" }
+opendal = "0.60"
 parquet = { version = "60.2", default-features = false, features = [
   "async",
   "arrow",
@@ -39,7 +37,7 @@ parquet = { version = "60.2", default-features = false, features = [
 
 [dev-dependencies]
 arrow = { version = "60.2" }
-opendal = { version = "0.60.0", path = "../../rust/opendal", features = [
+opendal = { version = "0.60", features = [
   "services-fs",
   "services-memory",
   "services-s3",
