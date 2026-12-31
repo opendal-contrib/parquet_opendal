@@ -1,19 +1,35 @@
 # parquet_opendal
 
 [![CI](https://github.com/opendal-contrib/parquet_opendal/actions/workflows/ci.yml/badge.svg)](https://github.com/opendal-contrib/parquet_opendal/actions/workflows/ci.yml)
-[![Latest Version](https://img.shields.io/crates/v/parquet_opendal.svg)](https://crates.io/crates/parquet_opendal)
+[![crates.io](https://img.shields.io/crates/v/parquet_opendal.svg)](https://crates.io/crates/parquet_opendal)
 [![Crate Downloads](https://img.shields.io/crates/d/parquet_opendal.svg)](https://crates.io/crates/parquet_opendal)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![docs.rs](https://img.shields.io/docsrs/parquet_opendal)](https://docs.rs/parquet_opendal/0.11.0)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/opendal-contrib/parquet_opendal/blob/main/LICENSE)
 
-`parquet_opendal` provides [`parquet`](https://crates.io/crates/parquet) async IO utilities for [Apache OpenDAL™](https://opendal.apache.org/) (community-supported).
+`parquet_opendal` provides [`parquet`](https://crates.io/crates/parquet) async IO utilities for [Apache OpenDAL™](https://opendal.apache.org/).
 
-> **Note:** This project is maintained by members of the Apache OpenDAL™ community as a community-supported integration under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+> **Note:** `parquet_opendal` is derived from the Apache OpenDAL parquet integration. It is independently developed and released, and community-maintained outside the Apache Software Foundation (ASF) release process. The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project.
+>
+> Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
 
 ## Useful Links
 
 - Repository: [github.com/opendal-contrib/parquet_opendal](https://github.com/opendal-contrib/parquet_opendal)
-- Documentation: [docs.rs](https://docs.rs/parquet_opendal/)
+- Crate: [crates.io/crates/parquet_opendal](https://crates.io/crates/parquet_opendal)
+- Documentation: [docs.rs/parquet_opendal/0.11.0](https://docs.rs/parquet_opendal/0.11.0)
 - Upgrade notes: [upgrade.md](upgrade.md)
+
+## Compatibility
+
+| `parquet_opendal` | `opendal` | `parquet` and `arrow` | Minimum Rust |
+| --- | --- | --- | --- |
+| 0.11.0 | 0.60 | 60.2 | 1.95 |
+| 0.10.x | 0.59 | 59.0 | 1.91 |
+| 0.9.x | 0.58 | 59.0 | 1.91 |
+| 0.8.2 | 0.58 | 58.0 | 1.91 |
+| 0.8.0–0.8.1 | 0.56–0.57 | 58.0 | 1.85 |
+
+Use matching `parquet` and `arrow` versions so Parquet traits and Arrow types agree. See [upgrade.md](upgrade.md) for upgrade steps.
 
 ## Examples
 
@@ -91,8 +107,47 @@ async fn main() {
 }
 ```
 
+## Operators and URI registration
+
+`parquet_opendal` does not register a storage service or URI scheme in
+`OperatorRegistry`. It accepts any `opendal::Operator`, including operators
+created with `Operator::new`, `Operator::from_uri`, or `Operator::via_iter`.
+
+The `opendal` 0.60 facade registers `memory` and each service enabled through
+its `services-*` Cargo features. Its default `auto-register-services` feature
+runs this initialization before `main`; call `opendal::install_default()`
+first when that feature is disabled or process constructors are unavailable.
+With `services-s3` enabled (as in the example above), the `s3` scheme is
+available:
+
+```rust
+use opendal::Operator;
+
+fn s3_operator() -> opendal::Result<Operator> {
+    opendal::install_default();
+    Operator::from_uri("s3://my_bucket/path/to/root?region=us-east-1")
+}
+```
+
+You can also register the enabled `s3` scheme explicitly with the released
+registry API:
+
+```rust
+use opendal::OperatorRegistry;
+use opendal::services::register_s3_service;
+
+fn register_s3() {
+    register_s3_service(OperatorRegistry::get());
+}
+```
+
+For a service from a split OpenDAL crate, call its exported
+`register_*_service(OperatorRegistry::get())` helper before using
+`Operator::from_uri` or `Operator::via_iter`. Unregistered schemes return
+`ErrorKind::Unsupported`.
+
 ## License and Trademarks
 
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
+Licensed under the [Apache License, Version 2.0](https://github.com/opendal-contrib/parquet_opendal/blob/main/LICENSE). See [NOTICE](https://github.com/opendal-contrib/parquet_opendal/blob/main/NOTICE) for attribution.
 
 Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.

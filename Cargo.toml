@@ -16,7 +16,10 @@
 # under the License.
 
 [package]
+categories = ["asynchronous", "filesystem"]
 description = "Parquet async reader/writer integration for Apache OpenDAL™ (community-supported)"
+documentation = "https://docs.rs/parquet_opendal"
+keywords = ["parquet", "opendal", "arrow", "storage", "async"]
 name = "parquet_opendal"
 edition = "2024"
 homepage = "https://github.com/opendal-contrib/parquet_opendal"

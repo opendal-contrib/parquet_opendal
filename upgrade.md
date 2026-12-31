@@ -1,4 +1,4 @@
-# Unreleased
+# Upgrade to v0.11
 
 ## Upgrade OpenDAL to v0.60
 
@@ -8,14 +8,14 @@ your direct `opendal` dependency to `0.60`. `AsyncReader::new` and
 
 ## Throttled range reads
 
-When the `Reader` uses `ThrottleLayer`, `AsyncReader::get_byte_ranges`
-acquires quota before dispatching each exact request after merging ranges.
-An exact request larger than `burst` fails with `ParquetError::External`
-wrapping OpenDAL `RateLimited`. Set a `chunk` size at most `burst` on the
-reader passed to `AsyncReader::new` to split merged ranges, or increase
-`burst` to fit the largest request.
+When the `Reader` uses `ThrottleLayer`, the `AsyncFileReader::get_byte_ranges`
+implementation on `AsyncReader` acquires quota before dispatching each exact
+request after merging ranges. An exact request larger than `burst` fails with
+`ParquetError::External` wrapping OpenDAL `RateLimited`. Set a `chunk` size at
+most `burst` on the reader passed to `AsyncReader::new` to split merged ranges,
+or increase `burst` to fit the largest request.
 
-For sequential single-range reads, call `AsyncReader::get_bytes` with an
+For sequential single-range reads, use `AsyncFileReader::get_bytes` with an
 unchunked `Reader`. That path acquires quota as it delivers bytes and can
 stream ranges larger than `burst`.
 See the [core throttle migration](https://github.com/apache/opendal/blob/main/rust/core/src/docs/upgrade.md#throttlelayer-read-admission).

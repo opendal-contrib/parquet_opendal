@@ -57,3 +57,27 @@ jobs:
           RUSTDOCFLAGS: >-
             -D warnings
         run: cargo doc --lib --no-deps --all-features
+
+      - name: Verify package archive
+        run: |
+          set -euo pipefail
+          broken="$(find . -path ./.git -prune -o -path ./target -prune -o -type l -xtype l -print)"
+          if [ -n "$broken" ]; then
+            echo "dangling symlinks found:" >&2
+            echo "$broken" >&2
+            exit 1
+          fi
+          cargo package --locked
+          archive="$(ls target/package/parquet_opendal-*.crate)"
+          echo "Inspecting $archive"
+          tar -tzf "$archive"
+          extract="$(mktemp -d)"
+          trap 'rm -rf "$extract"' EXIT
+          tar -xzf "$archive" -C "$extract"
+          package="$(basename "$archive" .crate)"
+          test -f "$extract/$package/LICENSE"
+          test -s "$extract/$package/LICENSE"
+          test -f "$extract/$package/NOTICE"
+          test -s "$extract/$package/NOTICE"
+          test ! -L "$extract/$package/LICENSE"
+          test ! -L "$extract/$package/NOTICE"
